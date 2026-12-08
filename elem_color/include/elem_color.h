@@ -25,7 +25,7 @@
 
 
 
-#define TUSAS_MAX_NODE_PER_ROW_PER_EQN_HEX 81
+#define TUSAS_MAX_NODE_PER_ROW_PER_EQN_HEX 125
 // #define TUSAS_MAX_NODE_PER_ROW_PER_EQN_QUAD 27
 
 class elem_color
@@ -34,8 +34,7 @@ public:
   /// Constructor
   elem_color(Mesh *mesh, ///< mesh object
 	     bool dorestart = false, ///< do restart
-	     bool writedata = false
-	     );
+	     bool writedata = false);
   ///Destructor
   ~elem_color();
 

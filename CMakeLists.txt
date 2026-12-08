@@ -23,6 +23,8 @@ SET( DIR_7 ${CMAKE_CURRENT_SOURCE_DIR} )
 # Give access to TrilinosConfig.cmake in order to access its variables
 #---------------------------------------------------------------------------------
 
+PROJECT( TUSAS )
+
 INCLUDE( ${DIR_6}/cmake/Trilinos/TrilinosConfig.cmake )
 
 LIST( REMOVE_DUPLICATES Trilinos_LIBRARIES )
@@ -79,8 +81,6 @@ ${DIR_7}/utilities/include/greedy_tie_break.hpp
 )
 
 
-PROJECT( TUSAS )
-
 ADD_EXECUTABLE( tusas ${SOURCES} )
 
 
@@ -101,7 +101,7 @@ ADD_EXECUTABLE( tusas ${SOURCES} )
 
 INCLUDE_DIRECTORIES( ${Trilinos_INCLUDE_DIRS} )
 
-TARGET_LINK_LIBRARIES( tusas ${Trilinos_LIBRARIES} ${Trilinos_TPL_LIBRARIES} ${Trilinos_EXTRA_LD_FLAGS} )
+TARGET_LINK_LIBRARIES( tusas Trilinos::all_selected_libs ${Trilinos_LIBRARIES} ${Trilinos_TPL_LIBRARIES} ${Trilinos_EXTRA_LD_FLAGS} )
 
 
   # Include Trilinos_INCLUDE_DIRS because many header files    #

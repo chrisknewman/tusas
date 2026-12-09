@@ -199,7 +199,11 @@ void elem_color::create_colorer()
 //   }
 //   std::cout<<mypid<<"   sum =  "<<sum<<std::endl;
 
-  std::cout<<std::endl<<"elem_color::create_colorer() ended on proc "<<mypid<<". With num_color_ = "<<num_color_<<std::endl<<std::endl;
+  std::cout<<std::endl<<"elem_color::create_colorer() ended on proc "<<mypid<<". With num_color_ = "<<num_color_<<std::endl;
+  for( int c = 0; c < num_color_; c++) {
+    std::cout<<"elem_color::create_colorer()          proc "<<mypid<<" color "<<c<<" num elements "<<elem_LIDS_[c].size()<<std::endl;
+  }
+  std::cout<<std::endl;
 
   //exit(0);
 }

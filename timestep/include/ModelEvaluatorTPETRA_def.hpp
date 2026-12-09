@@ -682,6 +682,8 @@ void ModelEvaluatorTPETRA<Scalar>::evalModelImpl(
     }else if("fullycoupled" == testname){
       //cudaMemcpyFromSymbol( &h_rf[0], tpetra::goldak::residual_test_dp_, sizeof(RESFUNC));
       testcase = 9;
+    }else if("heat4" == testname){
+      testcase = 10;
 
     } else {
       if( 0 == comm_->getRank() ){
@@ -750,6 +752,11 @@ void ModelEvaluatorTPETRA<Scalar>::evalModelImpl(
 	  rf[0] = tpetra::farzadi3d::residual_conc_farzadi_activated_;
 	  rf[1] = tpetra::farzadi3d::residual_phase_farzadi_coupled_activated_;
 	  rf[2] = tpetra::goldak::residual_coupled_test_;
+	}else if (testcase == 10){
+	  rf[0] = tpetra::heat::residual_heat_test_;
+	  rf[1] = tpetra::heat::residual_heat_test_;
+	  rf[2] = tpetra::heat::residual_heat_test_;
+	  rf[3] = tpetra::heat::residual_heat_test_;
 	}else{
 	  //exit(0);
 	  return;//for now
@@ -1123,6 +1130,8 @@ void ModelEvaluatorTPETRA<Scalar>::evalModelImpl(
     }else if("fullycoupled" == testname){
       //cudaMemcpyFromSymbol( &h_rf[0], tpetra::goldak::residual_test_dp_, sizeof(RESFUNC));
       testcase = 9;
+    }else if("heat4" == testname){
+      testcase = 10;
 
     } else {
       if( 0 == comm_->getRank() ){
@@ -1171,6 +1180,9 @@ void ModelEvaluatorTPETRA<Scalar>::evalModelImpl(
 	PREFUNC pf[TUSAS_MAX_NUMEQS];
 	if (testcase == 0){
 	  pf[0] = tpetra::heat::prec_heat_test_;
+	}else if (testcase == 3){
+	  pf[0] = tpetra::heat::prec_heat_test_;
+	  pf[1] = tpetra::heat::prec_heat_test_;
 	}else if (testcase == 4){
 	  pf[0] = tpetra::farzadi3d::prec_conc_farzadi_;
 	  pf[1] = tpetra::farzadi3d::prec_phase_farzadi_;
@@ -1180,6 +1192,11 @@ void ModelEvaluatorTPETRA<Scalar>::evalModelImpl(
 	  pf[0] = tpetra::farzadi3d::prec_conc_farzadi_;
 	  pf[1] = tpetra::farzadi3d::prec_phase_farzadi_;
 	  pf[2] = tpetra::goldak::prec_test_;
+	}else if (testcase == 10){
+	  pf[0] = tpetra::heat::prec_heat_test_;
+	  pf[1] = tpetra::heat::prec_heat_test_;
+	  pf[2] = tpetra::heat::prec_heat_test_;
+	  pf[3] = tpetra::heat::prec_heat_test_;
 	}else{
 	  return;//exit(0);
 	}
@@ -2011,6 +2028,64 @@ void ModelEvaluatorTPETRA<scalar_type>::set_test_case()
 
     paramfunc_.resize(1);
     paramfunc_[0] = &tpetra::heat::param_;
+
+  }else if("heat4" == paramList.get<std::string> (TusastestNameString)){
+    
+    numeqs_ = 4;
+    
+    residualfunc_ = new std::vector<RESFUNC>(numeqs_);
+
+    (*residualfunc_)[0] = tpetra::heat::residual_heat_test_dp_;
+    (*residualfunc_)[1] = tpetra::heat::residual_heat_test_dp_;
+    (*residualfunc_)[2] = tpetra::heat::residual_heat_test_dp_;
+    (*residualfunc_)[3] = tpetra::heat::residual_heat_test_dp_;
+
+    preconfunc_ = new std::vector<PREFUNC>(numeqs_);
+    (*preconfunc_)[0] = tpetra::heat::prec_heat_test_dp_;
+    (*preconfunc_)[1] = tpetra::heat::prec_heat_test_dp_;
+    (*preconfunc_)[2] = tpetra::heat::prec_heat_test_dp_;
+    (*preconfunc_)[3] = tpetra::heat::prec_heat_test_dp_;
+
+    initfunc_ = new  std::vector<INITFUNC>(numeqs_);
+
+    (*initfunc_)[0] = &tpetra::heat::init_heat_test_;
+    (*initfunc_)[1] = &tpetra::heat::init_heat_test_;
+    (*initfunc_)[2] = &tpetra::heat::init_heat_test_;
+    (*initfunc_)[3] = &tpetra::heat::init_heat_test_;
+
+    varnames_ = new std::vector<std::string>(numeqs_);
+    (*varnames_)[0] = "u0";
+    (*varnames_)[1] = "u1";
+    (*varnames_)[2] = "u2";
+    (*varnames_)[3] = "u3";
+
+    //dirichletfunc_ = NULL;
+    dirichletfunc_ = new std::vector<std::map<int,DBCFUNC>>(numeqs_);
+    
+    //  cubit nodesets start at 1; exodus nodesets start at 0, hence off by one here
+    //               [numeq][nodeset id]
+    //  [variable index][nodeset index]
+    (*dirichletfunc_)[0][0] = &tpetra::heat::dbc_zero_;							 
+    (*dirichletfunc_)[0][1] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[0][2] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[0][3] = &tpetra::heat::dbc_zero_;
+    (*dirichletfunc_)[1][0] = &tpetra::heat::dbc_zero_;							 
+    (*dirichletfunc_)[1][1] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[1][2] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[1][3] = &tpetra::heat::dbc_zero_;
+    (*dirichletfunc_)[2][0] = &tpetra::heat::dbc_zero_;							 
+    (*dirichletfunc_)[2][1] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[2][2] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[2][3] = &tpetra::heat::dbc_zero_;
+    (*dirichletfunc_)[3][0] = &tpetra::heat::dbc_zero_;							 
+    (*dirichletfunc_)[3][1] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[3][2] = &tpetra::heat::dbc_zero_;						 
+    (*dirichletfunc_)[3][3] = &tpetra::heat::dbc_zero_;
+    neumannfunc_ = NULL;
+
+    paramfunc_.resize(1);
+    paramfunc_[0] = &tpetra::heat::param_;
+
 
   }else if("farzadi" == paramList.get<std::string> (TusastestNameString)){
     //farzadi test
